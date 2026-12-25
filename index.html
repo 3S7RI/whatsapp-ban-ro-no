@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>افحص رقمك</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1rem;color:#fff;font:17px/1.7 Tahoma,Arial,sans-serif;background:#061a1a;perspective:900px;overflow-x:hidden}
+/* حط ملف الجيف جنب الصفحة باسم bg.gif */
+.bg,.orb{position:fixed;z-index:-1;pointer-events:none}
+.bg{inset:0;background:url('bg.gif') center/cover,linear-gradient(130deg,#062b27,#0b6b58,#23104a,#062b27);background-size:cover,300% 300%;animation:flow 12s ease infinite alternate}
+@keyframes flow{to{background-position:center,100% 100%}}
+.orb{width:14rem;height:14rem;border-radius:50%;background:radial-gradient(circle at 30% 30%,#b9ffe9,#1fbf8f 40%,#06382d 75%);animation:float 7s ease-in-out infinite alternate}
+.a{top:-3rem;right:-4rem}.b{bottom:-4rem;left:-4rem;animation-delay:-4s}
+@keyframes float{to{transform:translate3d(1rem,3rem,0) scale(1.15)}}
+main{width:100%;max-width:26rem;padding:1.5rem;border-radius:1.8rem;background:#ffffff1a;border:1px solid #ffffff40;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 30px 60px #0008,inset 0 1px 0 #fff6;transform-style:preserve-3d;transition:transform .15s}
+h1{margin:0;text-align:center;text-shadow:0 2px 0 #0b6b58,0 5px 12px #0009;transform:translateZ(45px)}
+.row{display:flex;gap:.5rem;direction:ltr}
+input,button,.link{width:100%;margin:.4rem 0;padding:.8rem;border-radius:1rem;border:1px solid #ffffff55;background:#ffffff22;color:#fff;font:inherit;text-align:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+input::placeholder{color:#ffffffaa}
+#code{width:6.5rem;flex:none}
+button,.link{display:block;cursor:pointer;text-decoration:none;box-shadow:0 6px 0 #0006;transition:transform .1s,box-shadow .1s}
+button:active,.link:active{transform:translateY(5px);box-shadow:0 1px 0 #0006}
+:focus-visible{outline:3px solid #7dffd4}
+#result{margin-top:1rem;padding:1rem;border-radius:1.2rem;text-align:center;border:2px solid;animation:pop .5s}
+@keyframes pop{from{opacity:0;transform:rotateX(-80deg)}}
+.banned{background:#d6284766;border-color:#ff7b91!important}
+.ok{background:#12a36b66;border-color:#7dffc0!important}
+.other{background:#c58a1166;border-color:#ffd36e!important}
+.icon{font-size:3rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="orb a"></div><div class="orb b"></div>
+<main>
+<h1>افحص رقمك</h1>
+<p>اكتب رمز البلد والرقم. النتيجة بتعتمد على اللي واتساب بيظهرهولك.</p>
+<div class="row">
+<input id="code" type="tel" list="codes" value="+20" aria-label="رمز البلد">
+<input id="num" type="tel" placeholder="1012345678" aria-label="رقم الواتساب">
+</div>
+<datalist id="codes"><option value="+20">مصر</option><option value="+966">السعودية</option><option value="+971">الإمارات</option><option value="+965">الكويت</option><option value="+962">الأردن</option><option value="+964">العراق</option><option value="+212">المغرب</option><option value="+213">الجزائر</option><option value="+218">ليبيا</option><option value="+249">السودان</option></datalist>
+<button id="go">ابدأ الفحص</button>
+<div id="steps" hidden>
+<p>سجّل في واتساب برقم <bdi id="shown" dir="ltr"></bdi> واختار اللي ظهرلك:</p>
+<button data-r="banned">رسالة إن الرقم مينفعش يستخدم واتساب</button>
+<button data-r="ok">دخلت وبعت رسالة عادي</button>
+<button data-r="other">حاجة تانية</button>
+</div>
+<div id="result" hidden role="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), card=document.querySelector('main');
+const R={
+banned:['⛔','الرقم محظور','اضغط Request review جوه واتساب. لو مش ظاهر يبقى الحظر نهائي.<a class="link" target="_blank" rel="noopener" href="https://faq.whatsapp.com/465883178708358">شرح المراجعة الرسمي</a>'],
+ok:['✅','الرقم مش محظور','تمام، استخدمه عادي وابعد عن النسخ المعدلة.'],
+other:['⚠️','مش قادرين نحدد','راجع الرقم والشبكة، واستنى المدة اللي واتساب كاتبها وجرب تاني.']};
+function show(type,icon,title,text){const r=$('result');r.hidden=true;void r.offsetWidth;r.className=type;r.innerHTML=`<div class="icon">${icon}</div><h2>${title}</h2><div>${text}</div>`;r.hidden=false}
+const clean=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s-]/g,'');
+$('go').onclick=()=>{
+const c=clean($('code').value), n=clean($('num').value).replace(/^0+/,'');
+const good=/^\+[1-9]\d{0,3}$/.test(c)&&/^\d{6,12}$/.test(n)&&(c+n).length<=16;
+$('steps').hidden=!good;$('result').hidden=true;
+if(good)$('shown').textContent=c+n;else show('other','✏️','الرقم مش مظبوط','اكتب الرمز زي ‎+20 وبعده الرقم.');
+};
+$('code').oninput=$('num').oninput=()=>{$('steps').hidden=$('result').hidden=true};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>show(b.dataset.r,...R[b.dataset.r]));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+card.onpointermove=e=>{const b=card.getBoundingClientRect();card.style.transform=`rotateY(${((e.clientX-b.left)/b.width-.5)*8}deg) rotateX(${(.5-(e.clientY-b.top)/b.height)*8}deg)`};
+card.onpointerleave=card.onpointercancel=()=>card.style.transform='';
+}
+</script>
+</body>
+</html>
